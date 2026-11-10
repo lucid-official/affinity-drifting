@@ -1,6 +1,6 @@
 # L1 요약
 
-> 자동 생성: `scripts/level_summary.py L1` · commit `182336311d` · 2026-11-08 19:35 UTC
+> 자동 생성: `scripts/level_summary.py L1` · commit `ef330d5e88` · 2026-11-10 03:54 UTC
 > 판정은 각 실험의 사전 등록된 `judge:` 규칙으로만 냈다. 해석은 아래 "사람이 적는 부분"과 각 report의 해석 칸에 둔다.
 
 ## 판정
@@ -10,10 +10,13 @@
 | [E1.1](E1.1/) | C0 | single positive with repulsion off is L2 regression (G2) | **PASS** | [report](E1.1/report.md) |
 | [E1.2](E1.2/) | C1 | single positive collapses to the conditional mean; the oracle does not | **PASS** | [report](E1.2/report.md) |
 | [E1.3](E1.3/) | C2 | AffD restores the mixture and beats single, K1, K2, K3 | **PASS** | [report](E1.3/report.md) |
+| [E1.4c](E1.4c/) | C3 | C3 re-test (D25): resolution in c raised by random Fourier features of c | **FAIL** | [report](E1.4c/report.md) |
 | [E1.4b](E1.4b/) | C3 | the same gap under a smooth capacity limit: Lipschitz constant L of the c path | **INCONCLUSIVE** | [report](E1.4b/report.md) |
 | [E1.4](E1.4/) | C3 | the single–AffD gap grows as the generator's c-resolution δ coarsens | **FAIL** | [report](E1.4/report.md) |
 | [E1.5](E1.5/) | C4 | h_q selects the equilibrium in a trained generator (δ = 0, long training) | **FAIL** | [report](E1.5/report.md) |
 | [E1.6](E1.6/) | h 선택 | W2 is U-shaped in h_p with its minimum near N_eff ≈ N*; ‖V‖² would pick a too-large h | **PASS** | [report](E1.6/report.md) |
+| [E1.10](E1.10/) | C1 (structure, D26) | regression-type reference: conditional flow matching on the same single pairs | **PASS** | [report](E1.10/report.md) |
+| [E1.11](E1.11/) | C2 (vicinal controls, D26) | vicinal controls: hard vicinity, pseudo-classes, joint-law drifting | **INCONCLUSIVE** | [report](E1.11/report.md) |
 | [G4](G4/) | Gate G4 | unconditional drifting fits the marginal; the learning rate is fixed once here | **FAIL** | [report](G4/report.md) |
 | [G4b](G4b/) | Gate G4 (2nd) | unconditional drifting (full-batch repulsion) fits the marginal; the learning rate is fixed once here | **FAIL** | [report](G4b/report.md) |
 | [G4c](G4c/) | Gate G4 (3rd) | unconditional drifting (full-batch repulsion, whole-field normalisation) fits the marginal; lr fixed here | **PASS** | [report](G4c/report.md) |
@@ -58,6 +61,24 @@
 | K2 | 0.227 [0.224, 0.229] | -0.295 [-0.301, -0.29] | 0.162 [0.161, 0.164] | 0.0837 [0.0833, 0.0841] | 1 [1, 1] | 0.922 [0.921, 0.923] |
 | K3 | 3.05e-06 [0, 6.1e-06] | 1 [0.999, 1] | 0.00201 [0.00141, 0.00271] | 0.831 [0.829, 0.834] | 0.363 [0.355, 0.373] | 1 [1, 1] |
 | drifting | 6.1e-06 [3.05e-06, 7.63e-06] | 1 [1, 1] | 0.00515 [0.00373, 0.00658] | 0.846 [0.843, 0.849] | 0.339 [0.337, 0.341] | 1 [1, 1] |
+
+### E1.4c — FAIL
+
+- FAIL: w2_train gap increasing — gaps [0.9606, 0.8806, 0.7754, 0.9357, 0.7909]; step 0: -0.08003 [-0.08836, -0.0717]; step 1: -0.1053 [-0.118, -0.09257]; step 2: 0.1603 [0.1296, 0.1885]; step 3: -0.1447 [-0.1716, -0.1179]
+
+| arm | mci_heldout | mci_train | memorization_train | own_positive_dist_train | own_positive_share_train | w2_heldout |
+| --- | --- | --- | --- | --- | --- | --- |
+| raw_h0 | 1 [0.999, 1] | 1 [0.999, 1] | 0.0063 [0.00572, 0.00692] | 1.38 [1.38, 1.38] | 0 [0, 0] | 1.41 [1.41, 1.41] |
+| raw_h1 | 0.0199 [0.0151, 0.0264] | 0.0196 [0.014, 0.0259] | 0.166 [0.165, 0.167] | 1.38 [1.37, 1.38] | 0.00047 [0.000427, 0.000531] | 0.434 [0.428, 0.444] |
+| s1_h0 | 1 [0.999, 1] | 1 [0.999, 1] | 0.00596 [0.00444, 0.00748] | 1.37 [1.37, 1.38] | 0 [0, 0] | 1.41 [1.41, 1.42] |
+| s1_h1 | -0.0135 [-0.0166, -0.00991] | -0.0135 [-0.0174, -0.00946] | 0.166 [0.164, 0.167] | 1.37 [1.37, 1.37] | 0.000507 [0.000397, 0.00058] | 0.512 [0.502, 0.523] |
+| s4_h0 | 1 [0.999, 1] | 1 [0.999, 1] | 0.0182 [0.0162, 0.0199] | 1.29 [1.28, 1.3] | 0 [0, 0] | 1.45 [1.45, 1.46] |
+| s4_h1 | 0.00078 [-0.00142, 0.00287] | 0.00917 [0.00725, 0.0121] | 0.166 [0.165, 0.167] | 1.33 [1.33, 1.34] | 0.000397 [0.000366, 0.000421] | 0.668 [0.656, 0.681] |
+| s16_h0 | 0.999 [0.999, 1] | 0.999 [0.999, 1] | 0.0936 [0.0895, 0.0967] | 1.01 [0.999, 1.02] | 4.88e-05 [0, 0.000146] | 1.65 [1.64, 1.67] |
+| s16_h1 | -0.000703 [-0.00873, 0.00729] | 0.00134 [-0.00996, 0.014] | 0.164 [0.164, 0.165] | 1.32 [1.32, 1.33] | 0.000342 [0.000293, 0.000397] | 0.714 [0.69, 0.734] |
+| s64_h0 | 1 [0.999, 1] | 1 [0.999, 1] | 0.14 [0.131, 0.147] | 0.92 [0.911, 0.928] | 0 [0, 0] | 1.79 [1.78, 1.8] |
+| s64_h1 | -0.0625 [-0.0714, -0.0539] | -0.0302 [-0.0432, -0.0184] | 0.187 [0.186, 0.189] | 1.42 [1.41, 1.43] | 1.83e-05 [0, 4.27e-05] | 1.06 [1.04, 1.08] |
+| drifting | 1 [1, 1] | 1 [1, 1] | 0.00745 [0.00599, 0.00883] | 1.38 [1.37, 1.38] | 0 [0, 0] | 1.43 [1.43, 1.43] |
 
 ### E1.4b — INCONCLUSIVE
 
@@ -144,6 +165,35 @@
 | fixed | 0.021 [0.0169, 0.024] | 0.24 [0.233, 0.246] | 0.467 [0.465, 0.469] | 0.479 [0.469, 0.488] |
 | drifting | 1 [1, 1] | — | 1.43 [1.43, 1.43] | 1.43 [1.42, 1.43] |
 
+### E1.10 — PASS
+
+- PASS: fm:mci_heldout — seed mean 0.01817 [0.01502, 0.02166] (pass ≤ 0.5, fail > 0.7)
+- PASS: fm:mode_coverage_heldout — seed mean 1 [1, 1] (pass ≥ 0.9, fail < 0.7)
+- PASS: w2_heldout: single − fm > 0 — paired diff 0.9584 [0.9502, 0.9676]
+- PASS: own_positive_dist_train: fm − fm_s64 > 0 — paired diff 0.4474 [0.4333, 0.4614]
+
+| arm | mci_heldout | mci_train | memorization_train | mode_coverage_heldout | off_manifold_heldout | own_positive_dist_train |
+| --- | --- | --- | --- | --- | --- | --- |
+| AffD | 0.0199 [0.0151, 0.0264] | 0.0196 [0.014, 0.0259] | 0.166 [0.165, 0.167] | 0.999 [0.998, 1] | 0.137 [0.126, 0.148] | 1.38 [1.37, 1.38] |
+| single | 1 [0.999, 1] | 1 [0.999, 1] | 0.0063 [0.00572, 0.00692] | 0.348 [0.342, 0.353] | 1 [1, 1] | 1.38 [1.38, 1.38] |
+| fm | 0.0182 [0.015, 0.0217] | 0.0176 [0.0136, 0.0216] | 0.164 [0.164, 0.164] | 1 [1, 1] | 0.175 [0.163, 0.186] | 1.38 [1.38, 1.39] |
+| fm_s64 | 0.232 [0.213, 0.248] | 0.243 [0.239, 0.248] | 0.161 [0.16, 0.161] | 0.913 [0.896, 0.926] | 0.922 [0.921, 0.922] | 0.937 [0.922, 0.953] |
+| drifting | 1 [1, 1] | 1 [1, 1] | 0.00745 [0.00599, 0.00883] | 0.338 [0.336, 0.339] | 1 [1, 1] | 1.38 [1.37, 1.38] |
+
+### E1.11 — INCONCLUSIVE
+
+- INCONCLUSIVE: w2_heldout: hard ≡ AffD (±0.05) — paired diff 0.04088 [0.02919, 0.05256]
+
+| arm | mci_heldout | memorization_train | mode_coverage_heldout | off_manifold_heldout | precision_heldout | recall_heldout |
+| --- | --- | --- | --- | --- | --- | --- |
+| AffD | 0.0632 [0.0561, 0.0726] | 0.163 [0.162, 0.165] | 0.999 [0.997, 1] | 0.384 [0.366, 0.401] | 0.643 [0.626, 0.66] | 0.922 [0.91, 0.931] |
+| single | 1 [1, 1] | 0.00583 [0.00352, 0.00841] | 0.352 [0.346, 0.361] | 1 [0.999, 1] | 0.00144 [0.000545, 0.00274] | 0 [0, 0] |
+| hard | 0.132 [0.123, 0.142] | 0.16 [0.158, 0.162] | 0.98 [0.978, 0.982] | 0.334 [0.32, 0.356] | 0.691 [0.669, 0.706] | 0.817 [0.805, 0.83] |
+| pseudo | 0.139 [0.132, 0.146] | 0.161 [0.158, 0.163] | 0.977 [0.968, 0.984] | 0.348 [0.31, 0.387] | 0.677 [0.639, 0.713] | 0.821 [0.808, 0.837] |
+| fixed | 0.0576 [0.0543, 0.0597] | 0.164 [0.163, 0.165] | 0.999 [0.999, 1] | 0.354 [0.336, 0.371] | 0.671 [0.654, 0.688] | 0.915 [0.905, 0.923] |
+| joint | 0.0682 [0.0642, 0.0721] | 0.166 [0.164, 0.167] | 0.998 [0.995, 1] | 0.283 [0.258, 0.308] | 0.738 [0.714, 0.761] | 0.815 [0.789, 0.842] |
+| drifting | 1 [1, 1] | 0.007 [0.00143, 0.0141] | 0.336 [0.335, 0.338] | 0.998 [0.997, 1] | 0.00432 [0.00198, 0.00632] | 0 [0, 0] |
+
 ### G4 — FAIL
 
 - FAIL: selected k5_lr3e-4 — w2_marginal_heldout 0.5781 [0.5349, 0.6218] vs 2.0 × w2_marginal_datadata_heldout 0.08763; all: {k5_lr3e-4: 0.5781, k5_lr1e-3: 0.6387, k5_lr3e-3: 0.6764}
@@ -182,10 +232,13 @@
 - E1.1: 
 - E1.2: [F1.1](../../figures/L1/E1.2/F1.1/F1.1.png), [FC.1](../../figures/L1/E1.2/FC.1/FC.1.png), [FC.3](../../figures/L1/E1.2/FC.3/FC.3.png), [FC.4](../../figures/L1/E1.2/FC.4/FC.4.png)
 - E1.3: [F1.1](../../figures/L1/E1.3/F1.1/F1.1.png), [F1.2](../../figures/L1/E1.3/F1.2/F1.2.png), [F1.3](../../figures/L1/E1.3/F1.3/F1.3.png), [FC.1](../../figures/L1/E1.3/FC.1/FC.1.png), [FC.2](../../figures/L1/E1.3/FC.2/FC.2.png), [FC.3](../../figures/L1/E1.3/FC.3/FC.3.png), [FC.4](../../figures/L1/E1.3/FC.4/FC.4.png)
+- E1.4c: [F1.4](../../figures/L1/E1.4c/F1.4/F1.4.png), [F1.5](../../figures/L1/E1.4c/F1.5/F1.5.png), [FC.1](../../figures/L1/E1.4c/FC.1/FC.1.png)
 - E1.4b: [F1.4](../../figures/L1/E1.4b/F1.4/F1.4.png), [F1.5](../../figures/L1/E1.4b/F1.5/F1.5.png), [FC.1](../../figures/L1/E1.4b/FC.1/FC.1.png)
 - E1.4: [F1.4](../../figures/L1/E1.4/F1.4/F1.4.png), [F1.5](../../figures/L1/E1.4/F1.5/F1.5.png), [FC.1](../../figures/L1/E1.4/FC.1/FC.1.png)
 - E1.5: [F1.6](../../figures/L1/E1.5/F1.6/F1.6.png), [FC.1](../../figures/L1/E1.5/FC.1/FC.1.png)
 - E1.6: [F1.7](../../figures/L1/E1.6/F1.7/F1.7.png), [FC.1](../../figures/L1/E1.6/FC.1/FC.1.png)
+- E1.10: [F1.1](../../figures/L1/E1.10/F1.1/F1.1.png), [FC.1](../../figures/L1/E1.10/FC.1/FC.1.png), [FC.3](../../figures/L1/E1.10/FC.3/FC.3.png), [FC.4](../../figures/L1/E1.10/FC.4/FC.4.png)
+- E1.11: [F1.1](../../figures/L1/E1.11/F1.1/F1.1.png), [F1.2](../../figures/L1/E1.11/F1.2/F1.2.png), [FC.1](../../figures/L1/E1.11/FC.1/FC.1.png), [FC.3](../../figures/L1/E1.11/FC.3/FC.3.png), [FC.4](../../figures/L1/E1.11/FC.4/FC.4.png)
 - G4: 
 - G4b: 
 - G4c: 
@@ -217,7 +270,14 @@
 7. **baseline `drifting`은 모든 L1 실험에서 single과 같은 붕괴를 보인다**(W2 ≈ 1.42, 분산비 0). 조건당 positive 하나에서는
    원 논문 Drifting도 조건부 평균으로 간다는 C1의 기준점이다. E1.1에서 drifting의 기울기 오차 0.154는 예상된 값이다
    (release 손실은 L2 회귀가 아니다).
-8. **요약하면:** C0–C2(회귀 동등성, single 붕괴, 캡션 빌려오기의 복원)와 h 선택 규칙은 지지되고, 고정점 이론에서 온
+8. **E1.4c(D25) FAIL:** Fourier feature로 해상도를 올리자 single은 평균(1.41)에서 암기(2.00) 쪽으로 이동했지만(1.75), AffD도
+   0.45 → 0.96으로 나빠져 격차가 단조 증가하지 않았다. 퇴화는 용량이 아니라 목표의 구조 때문이라는 사후 해석(D26).
+9. **E1.10(D26) PASS:** 같은 단일 쌍·같은 MLP의 flow matching은 붕괴하지 않는다(W2 0.452, AffD 0.434). 해상도를 높이면 flow matching도
+   학습 조건에서 암기 쪽, held-out에서 조건 무관한 분포로 간다.
+10. **E1.11(D26) INCONCLUSIVE:** hard vicinity·pseudo-class·결합 분포 drifting 모두 single보다 크게 낫다(0.48–0.55 vs 1.42).
+    hard − AffD = 0.041 [0.029, 0.053]으로 동등 범위를 걸친다. h′ = h는 이번에도 효과가 거의 없다.
+11. **선행 연구(2026-11-10 확인):** 조건당 표본 하나 문제는 BTJD(arXiv 2609.26435)가 지적했고, 이웃 pooling은 CcGAN의 vicinal 추정이다.
+12. **요약하면:** C0–C2(회귀 동등성, single 붕괴, 캡션 빌려오기의 복원)와 h 선택 규칙은 지지되고, 고정점 이론에서 온
    두 메커니즘 설명(용량 의존성 C3, h_q에 의한 평형 선택 C4)은 학습된 생성기에서 지지되지 않는다.
 
 ### go/no-go (plan §9, 사용자 결정)

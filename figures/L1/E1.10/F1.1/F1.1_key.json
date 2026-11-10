@@ -1,0 +1,7 @@
+{
+  "arm A": "fm",
+  "arm B": "fm_s64",
+  "arm C": "single",
+  "arm D": "drifting",
+  "arm E": "AffD"
+}

@@ -30,6 +30,8 @@ How to read this file
 | L1 | [E1.4](experiments/L1/E1.4/) | C3 | the single–AffD gap grows as the generator's c-resolution δ coarsens | aggregated | FAIL | [report](experiments/L1/E1.4/report.md) |
 | L1 | [E1.5](experiments/L1/E1.5/) | C4 | h_q selects the equilibrium in a trained generator (δ = 0, long training) | aggregated | FAIL | [report](experiments/L1/E1.5/report.md) |
 | L1 | [E1.6](experiments/L1/E1.6/) | h 선택 | W2 is U-shaped in h_p with its minimum near N_eff ≈ N*; ‖V‖² would pick a too-large h | aggregated | PASS | [report](experiments/L1/E1.6/report.md) |
+| L1 | [E1.10](experiments/L1/E1.10/) | C1 (structure, D26) | regression-type reference: conditional flow matching on the same single pairs | aggregated | PASS | [report](experiments/L1/E1.10/report.md) |
+| L1 | [E1.11](experiments/L1/E1.11/) | C2 (vicinal controls, D26) | vicinal controls: hard vicinity, pseudo-classes, joint-law drifting | aggregated | INCONCLUSIVE | [report](experiments/L1/E1.11/report.md) |
 | L1 | [G4](experiments/L1/G4/) | Gate G4 | unconditional drifting fits the marginal; the learning rate is fixed once here | aggregated | FAIL | [report](experiments/L1/G4/report.md) |
 | L1 | [G4b](experiments/L1/G4b/) | Gate G4 (2nd) | unconditional drifting (full-batch repulsion) fits the marginal; the learning rate is fixed once here | aggregated | FAIL | [report](experiments/L1/G4b/report.md) |
 | L1 | [G4c](experiments/L1/G4c/) | Gate G4 (3rd) | unconditional drifting (full-batch repulsion, whole-field normalisation) fits the marginal; lr fixed here | aggregated | PASS | [report](experiments/L1/G4c/report.md) |
@@ -1073,3 +1075,85 @@ How to read this file
 - 함의: 문제 인식과 해결책 계열 모두 선행 연구가 있다. 남는 기여는 (1) 퇴화의 정확한 규명(용량 무관, 평균 ↔ 암기),
   (2) 고차원 텍스트 조건 drifting에 대한 vicinal pooling과 메커니즘 ablation, (3) vicinal pooling과 결합 분포 방식의 비교.
 - 실행: smoke 3개(fm, pseudo, joint) 정상. 전체 60 run을 worker 둘로 시작했다(A: E1.10 → E1.11 fixed·joint, B: E1.11 나머지).
+
+### 2026-11-10 03:15 UTC · E1.10 · sweep
+
+- commit `ef330d5e88`
+- arms ['AffD', 'single', 'fm', 'fm_s64', 'drifting'] × seeds [0, 1, 2, 3, 4]
+- 25 complete, 0 skipped, 0 failed
+- wall time 3022 s
+
+### 2026-11-10 03:39 UTC · E1.11 · sweep
+
+- commit `ef330d5e88`
+- arms ['drifting', 'AffD', 'single', 'hard', 'pseudo'] × seeds [0, 1, 2, 3, 4]
+- 25 complete, 0 skipped, 0 failed
+- wall time 4454 s
+
+### 2026-11-10 03:39 UTC · E1.11 · sweep
+
+- commit `ef330d5e88`
+- arms ['fixed', 'joint'] × seeds [0, 1, 2, 3, 4]
+- 10 complete, 0 skipped, 0 failed
+- wall time 1442 s
+
+### 2026-11-10 03:41 UTC · E1.10 · aggregate
+
+- commit `ef330d5e88`
+- verdict **PASS** (composite)
+- preprint rebuilt: `paper/main.pdf`
+- report: `experiments/L1/E1.10/report.md`
+
+### 2026-11-10 03:43 UTC · E1.11 · aggregate
+
+- commit `ef330d5e88`
+- verdict **INCONCLUSIVE** (composite)
+- preprint rebuilt: `paper/main.pdf`
+- INCONCLUSIVE: w2_heldout: hard ≡ AffD (±0.05) — paired diff 0.04088 [0.02919, 0.05256]
+- report: `experiments/L1/E1.11/report.md`
+
+### 2026-11-10 03:43 UTC · E1.10 · figures
+
+- commit `ef330d5e88`
+- `figures/L1/E1.10/FC.1/FC.1.png`
+- `figures/L1/E1.10/FC.3/FC.3.png`
+- `figures/L1/E1.10/FC.4/FC.4.png`
+- `figures/L1/E1.10/F1.1/F1.1.png`
+
+### 2026-11-10 03:44 UTC · E1.10 · aggregate
+
+- commit `ef330d5e88`
+- verdict **PASS** (composite)
+- preprint rebuilt: `paper/main.pdf`
+- report: `experiments/L1/E1.10/report.md`
+
+### 2026-11-10 03:46 UTC · E1.11 · figures
+
+- commit `ef330d5e88`
+- `figures/L1/E1.11/FC.1/FC.1.png`
+- `figures/L1/E1.11/FC.3/FC.3.png`
+- `figures/L1/E1.11/FC.4/FC.4.png`
+- `figures/L1/E1.11/F1.1/F1.1.png`
+- `figures/L1/E1.11/F1.2/F1.2.png`
+
+### 2026-11-10 03:47 UTC · E1.11 · aggregate
+
+- commit `ef330d5e88`
+- verdict **INCONCLUSIVE** (composite)
+- preprint rebuilt: `paper/main.pdf`
+- INCONCLUSIVE: w2_heldout: hard ≡ AffD (±0.05) — paired diff 0.04088 [0.02919, 0.05256]
+- report: `experiments/L1/E1.11/report.md`
+
+### 2026-11-10 · E1.10, E1.11 · observation (manual)
+
+- E1.10 PASS: flow matching은 단일 쌍에서 붕괴하지 않는다(W2 0.452, 분산비 0.98; AffD 0.434). s = 64에서는 학습 조건에서 자기 positive 쪽으로
+  가고(거리 1.385 → 0.937), held-out에서는 조건 구조를 잃는다(W2 1.415, off-support 0.92).
+- E1.11 INCONCLUSIVE: hard·pseudo·joint 모두 single보다 크게 낫다. hard − AffD = 0.041 [0.029, 0.053]으로 동등 범위 ±0.05를 걸친다.
+  fixed 0.476, joint 0.481(h′ = h 효과 거의 없음, E1.5와 같음).
+- 사후 해석: 이득은 이웃 pooling + x-kernel에서 오고, 가중치 형태나 결합 분포 방식의 차이는 작다. 단일 쌍에서 조건부 분포를 배우는 것은
+  flow matching에서도 c에 대한 매끄러움에 기댄다.
+
+### 2026-11-10 03:54 UTC · L1 · summary
+
+- commit `ef330d5e88`
+- `experiments/L1/summary.md` regenerated

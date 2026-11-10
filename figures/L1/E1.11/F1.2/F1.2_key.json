@@ -1,0 +1,6 @@
+{
+  "arm A": "single",
+  "arm B": "pseudo",
+  "arm C": "hard",
+  "arm D": "AffD"
+}

@@ -1,0 +1,27 @@
+{
+  "arm": "fm_s64",
+  "reference_arm": "fm",
+  "knobs_vs_reference": [
+    "level1.fourier_scale"
+  ],
+  "vs_B0": {
+    "field": {
+      "B0": "affd",
+      "arm": "flow_matching"
+    },
+    "level1.delta": {
+      "B0": 0.0625,
+      "arm": 0.0
+    },
+    "level1.fourier_scale": {
+      "B0": null,
+      "arm": 64.0
+    }
+  },
+  "vs_reference": {
+    "level1.fourier_scale": {
+      "reference": null,
+      "arm": 64.0
+    }
+  }
+}

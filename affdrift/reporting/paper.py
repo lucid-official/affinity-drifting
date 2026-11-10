@@ -162,6 +162,18 @@ def numbers() -> dict[str, str]:
                      ("s64_h0", "SixtyFourOne"), ("s64_h1", "SixtyFourAff")):
         n[f"EOneFourC{key}W"] = _num("E1.4c", arm, "w2_train", digits=3)
         n[f"EOneFourC{key}Own"] = _num("E1.4c", arm, "own_positive_dist_train", digits=3)
+    for arm, key in (("AffD", "AffD"), ("single", "Single"), ("fm", "FM"), ("fm_s64", "FMS")):
+        n[f"EOneTen{key}W"] = _num("E1.10", arm, "w2_heldout", digits=3)
+        n[f"EOneTen{key}TVR"] = _num_one_minus("E1.10", arm, "mci_heldout", digits=3)
+        n[f"EOneTen{key}Own"] = _num("E1.10", arm, "own_positive_dist_train", digits=3)
+        n[f"EOneTen{key}Off"] = _num("E1.10", arm, "off_manifold_heldout", digits=2)
+    for arm, key in (("AffD", "AffD"), ("single", "Single"), ("hard", "Hard"), ("pseudo", "Pseudo"), ("fixed", "Fixed"),
+                     ("joint", "Joint")):
+        n[f"EOneEleven{key}W"] = _num("E1.11", arm, "w2_heldout", digits=3)
+    agg = _aggregate("E1.11")
+    eq = next((c for c in agg["judgement"]["checks"] if "≡" in c["name"]), None) if agg else None
+    n["EOneElevenHardDiff"] = (rf"${_fmt(eq['ci']['mean'], 2)}$ {{\scriptsize$[{_fmt(eq['ci']['lo'], 2)}, "
+                               rf"{_fmt(eq['ci']['hi'], 2)}]$}}") if eq and eq.get("ci") else PENDING
     for arm, key in (("hq0", "Zero"), ("sym", "Sym")):
         n[f"EOneFive{key}Mem"] = _num("E1.5", arm, "memorization_train", digits=3)
         n[f"EOneFive{key}Own"] = _num("E1.5", arm, "own_positive_share_train", digits=2)

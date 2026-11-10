@@ -12,8 +12,8 @@ c-resolution is set by δ (quantisation) or L (Lipschitz). Decides the paper's s
 | [E1.4](E1.4/) | C3 (quantisation δ) | **FAIL** |
 | [E1.4b](E1.4b/) | C3 (Lipschitz L of g) | **INCONCLUSIVE** (knob does not bind) |
 | [E1.4c](E1.4c/) | C3 re-test, revised prediction (Fourier scale s; D25) | **FAIL** |
-| [E1.10](E1.10/) | C1 structure: flow-matching reference on the same single pairs (D26) | pre-registered 2026-11-10 |
-| [E1.11](E1.11/) | C2: hard vicinity, pseudo-class, joint-law drifting (D26) | pre-registered 2026-11-10 |
+| [E1.10](E1.10/) | C1 structure: flow-matching reference on the same single pairs (D26) | **PASS** |
+| [E1.11](E1.11/) | C2: hard vicinity, pseudo-class, joint-law drifting (D26) | **INCONCLUSIVE** (all beat single; hard ≡ AffD not shown) |
 | [E1.5](E1.5/) | C4 | **FAIL** |
 | [E1.6](E1.6/) | h selection | **PASS** |
 | E1.7–E1.9 | C5, C7, ψ quality | not yet pre-registered |

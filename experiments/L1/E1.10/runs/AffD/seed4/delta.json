@@ -1,0 +1,12 @@
+{
+  "arm": "AffD",
+  "reference_arm": "AffD",
+  "knobs_vs_reference": [],
+  "vs_B0": {
+    "level1.delta": {
+      "B0": 0.0625,
+      "arm": 0.0
+    }
+  },
+  "vs_reference": {}
+}

@@ -1,0 +1,9 @@
+{
+  "arm A": "single",
+  "arm B": "fixed",
+  "arm C": "hard",
+  "arm D": "joint",
+  "arm E": "drifting",
+  "arm F": "pseudo",
+  "arm G": "AffD"
+}

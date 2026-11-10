@@ -1,0 +1,12 @@
+{
+  "arm": "AffD",
+  "reference_arm": "AffD",
+  "knobs_vs_reference": [],
+  "vs_B0": {
+    "train.batch_mode": {
+      "B0": "uniform",
+      "arm": "clustered"
+    }
+  },
+  "vs_reference": {}
+}

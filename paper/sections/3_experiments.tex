@@ -102,6 +102,29 @@ $\mathbb E\lVert\V_{p,q}\rVert^2$ after training decreases monotonically in $h$ 
 \EOneSixEightEnergy\ at $m=8$): a larger bandwidth gives a smoother target that is easier to match, not a better
 model. The drift energy is therefore not a criterion for selecting $h$; we never use it for selection.
 
+\paragraph{Variants of the pooling.} We compare the Nadaraya--Watson weights with three other ways to pool positives,
+all with batches that hold each condition together with seven of its neighbors: uniform weights over the $n^\star$
+nearest conditions, as in the hard vicinal estimate of~\cite{ding2021ccgan}; uniform weights within a $k$-means
+cluster of $\psi(c)$ of mean size $n^\star$; and the joint-distribution construction of~\cite{geissler2026btjd} in its
+Gaussian-kernel form, a fixed condition bandwidth with negatives pooled by the same weights. All three restore the
+mixture (held-out $W_2$ \EOneElevenHardW, \EOneElevenPseudoW\ and \EOneElevenJointW, against \EOneElevenSingleW\ for
+one positive; \VerdictEOneOneOne). The predicted equivalence of uniform and Gaussian weights over the same $n^\star$
+neighbors is not established: the paired difference is \EOneElevenHardDiff, which crosses the pre-registered margin of
+$0.05$. The same fixed bandwidth without pooled negatives (\EOneElevenFixedW) is as good as the joint construction, in
+line with the small effect of $h'$ below. The gain thus comes from pooling the positives of nearby conditions under the
+sample-space kernel; the form of the weights changes $W_2$ by an order of magnitude less.
+
+\paragraph{A regression-type reference.} Conditional flow matching~\cite{lipman2023flow}, trained on the same single
+pairs with the same network and recipe, does not collapse: held-out $W_2$ \EOneTenFMW\ and variance ratio
+\EOneTenFMTVR, against \EOneTenSingleW\ for the one-positive drifting objective and \EOneTenAffDW\ for Affinity
+Drifting (\VerdictEOneOneZero). Its success also rests on smoothness in $c$. With Fourier features of scale $64$ the mean
+of its samples moves toward the condition's own positive on training conditions (distance \EOneTenFMOwn\ with raw
+$c$, \EOneTenFMSOwn\ at $s=64$), and on held-out conditions its samples lose the conditional structure (held-out $W_2$
+\EOneTenFMSW, off-support share \EOneTenFMSOff). With one sample per condition, both objectives learn a conditional
+distribution only by pooling nearby conditions. A network smooth in $c$ does this implicitly for flow matching, where
+the regression input $\x_t$ selects among the pooled targets, but not for one-positive drifting; Affinity Drifting does
+it explicitly.
+
 \paragraph{Resolution in $c$ moves the collapse point, not the collapse.} We first predicted that the gap between the
 one-positive objective and Affinity Drifting grows as the generator's resolution in $c$ is coarsened, and vanishes on
 training conditions at full resolution. Coarsening $c$ by quantization does not support this (\VerdictEOneFour): the
