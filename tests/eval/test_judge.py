@@ -97,3 +97,15 @@ def test_paired_fail_as_reports_manipulation_failure_as_inconclusive() -> None:
     assert judge({"kind": "composite", "checks": [spec]}, t).verdict == Verdict.INCONCLUSIVE
     t = _table(raw=[{"d": 2.0}, {"d": 2.1}, {"d": 1.9}], s64=[{"d": 1.0}, {"d": 1.1}, {"d": 0.9}])
     assert judge({"kind": "composite", "checks": [spec]}, t).verdict == Verdict.PASS
+
+
+def test_paired_equivalence_needs_the_whole_ci_inside_the_margin() -> None:
+    """D26: equivalence is claimed only when the paired CI lies inside ±margin."""
+    spec = {"type": "paired_equiv", "metric": "w", "a": "x", "b": "y", "margin": 0.05}
+    run = lambda a, b: judge({"kind": "composite", "checks": [spec]}, _table(x=a, y=b)).verdict  # noqa: E731
+    same = [{"w": 1.0}, {"w": 1.01}, {"w": 0.99}]
+    assert run(same, [{"w": 1.0}, {"w": 1.0}, {"w": 1.0}]) == Verdict.PASS
+    far = [{"w": 1.5}, {"w": 1.51}, {"w": 1.49}]
+    assert run(far, [{"w": 1.0}, {"w": 1.0}, {"w": 1.0}]) == Verdict.FAIL
+    edge = [{"w": 1.0}, {"w": 1.1}, {"w": 1.0}]
+    assert run(edge, [{"w": 1.0}, {"w": 1.0}, {"w": 1.0}]) == Verdict.INCONCLUSIVE

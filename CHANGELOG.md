@@ -7,6 +7,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Experiment res
 
 ### Added
 
+- `models/flow.py`: conditional flow matching reference — `OTPath` delegates to Lucid's OT path (bit-identical test), `FlowMatchingGenerator` (same MLP, input [x_t, t], Euler solve) — E1.10, [D26](docs/deviations.md).
+- `levels/level1.py`: `field: flow_matching`; `h_p.rule: knn_uniform` (hard vicinity) and `pseudo_class` (k-means) — E1.11, D26.
+- `eval/judge.py`: check `paired_equiv` (paired CI inside ±margin; D26).
 - `models/generator.py`: random Fourier features of c (`fourier_scale`, `fourier_features`, `fourier_seed`; B is a buffer, never trained) — E1.4c, [D25](docs/deviations.md). `level1.generator_spec(cfg, seed)` now takes the run seed.
 - `levels/level1.py`: metric `own_positive_dist_train` (distance of each training condition's sample mean to its own positive; D25 manipulation check).
 - `eval/judge.py`: `paired` check option `fail_as` (verdict when the CI lies below 0; D25).
@@ -75,6 +78,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Experiment res
 
 ### Changed
 
+- `configs/base_B0.yaml`: `flow: {sigma_min: 1e-4, steps: 100}` (D26; used only by `field: flow_matching`). Arm colours for fm, fm_s64, hard, pseudo, joint.
 - Preprint: resolution figure (`fig_phase`) now shows E1.4c with point-mass reference lines; E1.4c macros and status row; `analysis_l1_reference.py` adds point-mass endpoint W2 (exploratory); arm colours for E1.4c; prime rendering in `fig_l0`.
 - `configs/base_B0.yaml` (L1): `level1.fourier_scale: null`, `level1.fourier_features: 64` ([D25](docs/deviations.md); null keeps the previous generator, no effect on existing runs).
 - Preprint notation follows the Drifting paper's macros (bold vectors $\mathbf x,\mathbf y^\pm,\mathbf V,\boldsymbol\epsilon$, `\texttt{stopgrad}`, bold covariance); symbol clashes removed (quantization width δ → Δ, guidance weight λ → γ). Proofs (Lemmas 1–2, new Proposition on equilibria) and implementation/experimental details moved to `paper/sections/6_appendix.tex`; `amsthm` added.

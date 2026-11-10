@@ -37,6 +37,10 @@ normalization:
   drift: true                 # V scaled to E‖V‖²/C = 1 per batch (and per kernel scale)
   drift_target: term          # term | total — what is normalised (D24: L1 moves to total, as the release)
 
+flow:                         # D26: conditional flow matching reference (field: flow_matching) only
+  sigma_min: 1.0e-4           # Lucid FlowMatchingConfig default (OT path)
+  steps: 100                  # fixed-step Euler solve at evaluation
+
 softmax: separate             # separate (B0) | joint (E0.6)
 
 negative:

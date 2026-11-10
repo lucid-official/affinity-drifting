@@ -231,6 +231,13 @@ def _check(spec: Mapping[str, Any], table: Table) -> Check:
             v = (Verdict.PASS if ci.lo > 0 else Verdict(spec.get("fail_as", "FAIL")) if ci.hi < 0
                  else Verdict.INCONCLUSIVE)
             return Check(f"{metric}: {spec['a']} − {spec['b']} > 0", v, f"paired diff {ci}", ci)
+        case "paired_equiv":
+            # D26: "no difference" only when the paired CI of a − b lies inside ±margin (CLAUDE.md §2.10);
+            # entirely outside → FAIL, straddling the margin → INCONCLUSIVE
+            ci, m = _paired(table, spec["a"], spec["b"], metric), float(spec["margin"])
+            v = (Verdict.PASS if -m <= ci.lo and ci.hi <= m else Verdict.FAIL if ci.lo > m or ci.hi < -m
+                 else Verdict.INCONCLUSIVE)
+            return Check(f"{metric}: {spec['a']} ≡ {spec['b']} (±{m})", v, f"paired diff {ci}", ci)
         case "gap_monotone":
             # gaps g_k = metric(single_k) − metric(affd_k) must increase along the list
             gaps = [_gaps(table, a, b, metric) for a, b in spec["pairs"]]

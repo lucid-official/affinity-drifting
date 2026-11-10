@@ -14,6 +14,9 @@ K2                 ``h_p.neighbors: random`` — one global permutation of the b
 K3                 ``positives.noise: matched`` — single + Gaussian noise of the borrowed variance
 K4                 ``positives.source: oracle`` — fresh samples of p(x|c) each step
 K5                 ``h_p.rule: inf`` — uniform over the bank (unconditional)
+hard vicinity      ``h_p.rule: knn_uniform`` — uniform over the n* nearest conditions (D26; Ding et al., 2021 HVE)
+pseudo-class       ``h_p.rule: pseudo_class`` — uniform within a k-means cluster of ψ(c) of mean size n* (D26)
+flow matching      ``field: flow_matching`` — conditional flow matching on the single pairs (D26, reference)
 drifting           ``field: release`` — the Lucid release loss, own positive only
 =================  ======================================================================
 """
@@ -43,6 +46,7 @@ from affdrift.core.drift import AffinityDrift, DriftLoss, DriftNorm, DriftSpec, 
 from affdrift.core.kernels import XKernel, caption_log_weights, log_normalize
 from affdrift.data.toy2d import Bank, make_bank
 from affdrift.eval import metrics as M
+from affdrift.models.flow import FlowMatchingGenerator
 from affdrift.models.generator import GeneratorSpec, MLPGenerator
 from affdrift.runtime import ROOT, default_device, numpy_rng, to_numpy, to_tensor
 from affdrift.tracking.run import Run
@@ -84,6 +88,8 @@ def bandwidths(cfg: Config, bank: Bank) -> FloatArray:
             return np.zeros(len(bank.c))
         case "inf":
             return np.full(len(bank.c), np.inf)
+        case "knn_uniform" | "pseudo_class":
+            return np.zeros(len(bank.c))   # D26: weights are not Gaussian in ψ; h_p is unused (h_q stays 0)
         case other:
             raise ValueError(f"unknown h_p.rule {other!r}")
 
@@ -164,11 +170,35 @@ class Positives:
         var = (w * ((self.bank.y[None] - mean[:, None]) ** 2).sum(-1)).sum(1) / 2
         return float(np.sqrt(var.mean()))
 
+    @functools.cached_property
+    def knn_members(self) -> np.ndarray:
+        """D26 hard vicinity: ``(N, n*)`` indices of each condition's n* nearest conditions (itself included)."""
+        k = int(self.cfg["h_p"]["n_star"])
+        return cKDTree(self.bank.c).query(self.bank.c, k=k)[1]
+
+    @functools.cached_property
+    def cluster_labels(self) -> np.ndarray:
+        """D26 pseudo-class: k-means labels of ψ(c) with K = round(N / n*) clusters, fixed by the data seed."""
+        from scipy.cluster.vq import kmeans2
+
+        k = round(len(self.bank.c) / float(self.cfg["h_p"]["n_star"]))
+        _, labels = kmeans2(self.bank.c, k, minit="++", seed=int(self.cfg["level1"]["data_seed"]))
+        return labels
+
     def log_weights(self, idx: np.ndarray) -> Tensor:
         """``(B, 1, N)`` normalised caption log-weights of the batch conditions over the bank."""
         rule = self.cfg["h_p"]["rule"]
         b, n = len(idx), len(self.bank.c)
         match rule:
+            case "knn_uniform":
+                members = self.knn_members[idx]
+                lw = np.full((b, n), -np.inf)
+                np.put_along_axis(lw, members, -math.log(members.shape[1]), axis=1)
+                logw = to_tensor(lw, self.device)
+            case "pseudo_class":
+                same = self.cluster_labels[None, :] == self.cluster_labels[idx][:, None]
+                lw = np.where(same, -np.log(same.sum(1, keepdims=True)), -np.inf)
+                logw = to_tensor(lw, self.device)
             case "zero":
                 lw = np.full((b, n), -np.inf)
                 lw[np.arange(b), idx] = 0.0
@@ -332,10 +362,13 @@ def train(run: Run, cfg: Config, bank: Bank, sigma: float | list[float], *, step
     device = default_device()
     seed = run.seed
     lucid.manual_seed(seed)  # parameter init only; every data draw below uses an explicit generator
-    model = MLPGenerator(generator_spec(cfg, seed)).to(device)
+    flow = cfg["field"] == "flow_matching"   # D26: regression-type reference on the same single pairs
+    model = (FlowMatchingGenerator(generator_spec(cfg, seed), steps=int(cfg["flow"]["steps"]),
+                                   sigma_min=float(cfg["flow"]["sigma_min"])) if flow
+             else MLPGenerator(generator_spec(cfg, seed))).to(device)
     ema = AveragedModel(model, multi_avg_fn=get_ema_multi_avg_fn(float(cfg["train"]["ema"])))
     opt = Adam(model.parameters(), lr=float(cfg["train"]["lr"]))
-    loss_fn, resolved = make_loss(cfg, bank, sigma, device, seed)
+    loss_fn, resolved = (None, {"field": "flow_matching"}) if flow else make_loss(cfg, bank, sigma, device, seed)
     rng = numpy_rng(seed, 31)
     g = lucid.Generator(device=device)
     g.manual_seed(seed)
@@ -354,8 +387,14 @@ def train(run: Run, cfg: Config, bank: Bank, sigma: float | list[float], *, step
         idx = sample_conditions(cfg, bank, b, rng)
         c_np = bank.c[idx]
         eps = lucid.randn(b, m, eps_dim, generator=g, device=device)
-        x = model(eps, to_tensor(c_np, device).unsqueeze(1))
-        loss, info = loss_fn(x, idx, c_np)
+        if flow:
+            # each condition's single positive x1 against M noises x0 = ε[..., :2] at M uniform times
+            x1 = to_tensor(np.repeat(bank.y[idx][:, None, :], m, axis=1), device)
+            t = lucid.rand(b, m, 1, generator=g, device=device)
+            loss, info = model.loss(x1, eps[..., :2], t, to_tensor(c_np, device).unsqueeze(1)), {}
+        else:
+            x = model(eps, to_tensor(c_np, device).unsqueeze(1))
+            loss, info = loss_fn(x, idx, c_np)
         opt.zero_grad()
         loss.backward()
         opt.step()
