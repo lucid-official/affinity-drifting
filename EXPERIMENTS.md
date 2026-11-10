@@ -1060,3 +1060,16 @@ How to read this file
 - 탐색적 기준값 추가: `scripts/analysis_l1_reference.py`의 point-mass endpoints(1.423, 2.000).
 - 사용자가 엔지니어 권고 방향(RQ 재서술, flow matching 대조, pseudo-class·hard vicinity 통제군, 선행 연구 확인)을 승인하고
   실험 재개를 지시했다(2026-11-10).
+
+### 2026-11-10 · L1 · literature check and D26 launch (manual)
+
+- commit `113f61d` (E1.10·E1.11 사전 등록), 인프라 `d0bfec6`, preprint `ea69805`
+- 선행 연구 확인(alphaXiv):
+  - Geissler et al., *One-Step Generative Surrogate Models via Block-Triangular Joint Drifting*, arXiv 2609.26435 (2026-09-22).
+    drifting에서 조건당 표본이 하나면 목표가 점 질량이라는 문제를 이미 지적했고, flow matching·diffusion은 같은 형태로 겪지 않는다고 적었다.
+    해법은 (조건, 표본)의 결합 분포에 drifting을 걸고 block-triangular 생성기로 조건부를 꺼내는 것(Sinkhorn field).
+  - Ding et al., CcGAN (ICLR 2021 / TPAMI): 스칼라 연속 라벨에 hard·soft vicinal 추정으로 이웃 라벨 표본을 빌린다. 오차 한계 포함.
+    AffD의 NW 가중치는 soft vicinal 추정과 같은 형태다. Vicinal risk minimization(Chapelle et al., 2001)이 원리다.
+- 함의: 문제 인식과 해결책 계열 모두 선행 연구가 있다. 남는 기여는 (1) 퇴화의 정확한 규명(용량 무관, 평균 ↔ 암기),
+  (2) 고차원 텍스트 조건 drifting에 대한 vicinal pooling과 메커니즘 ablation, (3) vicinal pooling과 결합 분포 방식의 비교.
+- 실행: smoke 3개(fm, pseudo, joint) 정상. 전체 60 run을 worker 둘로 시작했다(A: E1.10 → E1.11 fixed·joint, B: E1.11 나머지).
