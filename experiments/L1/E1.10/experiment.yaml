@@ -1,0 +1,83 @@
+id: E1.10
+level: L1
+claim: C1 (structure, D26)
+title: 'regression-type reference: conditional flow matching on the same single pairs'
+runner: train
+seeds:
+- 0
+- 1
+- 2
+- 3
+- 4
+reference_arm: AffD
+allowed_delta:
+- level1.delta
+- level1.fourier_scale
+- h_p.rule
+- field
+common:
+  level1.delta: 0.0
+arms:
+  AffD: {}
+  single:
+    set:
+      h_p.rule: zero
+  fm:
+    set:
+      field: flow_matching
+  fm_s64:
+    set:
+      field: flow_matching
+      level1.fourier_scale: 64.0
+    ref: fm
+  drifting:
+    set:
+      h_p.rule: zero
+      field: release
+    ref: single
+judge:
+  kind: composite
+  checks:
+  # 1-2. flow matching on one sample per condition does not collapse (held-out conditions)
+  - type: band
+    arm: fm
+    metric: mci_heldout
+    pass_le: 0.5
+    fail_gt: 0.7
+  - type: band
+    arm: fm
+    metric: mode_coverage_heldout
+    pass_ge: 0.9
+    fail_lt: 0.7
+  # 3. and is closer to the true conditional than the one-positive drifting objective
+  - type: paired
+    metric: w2_heldout
+    a: single
+    b: fm
+  # 4. its non-collapse rests on smoothness in c: at s = 64 it moves toward its own positive
+  - type: paired
+    metric: own_positive_dist_train
+    a: fm
+    b: fm_s64
+report_metrics:
+- w2_heldout
+- w2_train
+- mci_heldout
+- mci_train
+- mode_coverage_heldout
+- off_manifold_heldout
+- own_positive_dist_train
+- memorization_train
+- precision_heldout
+- recall_heldout
+figures:
+  FC.1: {}
+  FC.3: {}
+  FC.4: {}
+  F1.1:
+    arms:
+    - drifting
+    - single
+    - AffD
+    - fm
+    - fm_s64
