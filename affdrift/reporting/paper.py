@@ -60,6 +60,8 @@ DESCRIBE = {
     "E1.4c": ("2-D toy", r"Finer resolution in $c$: one positive moves toward memorization, gap grows"),
     "E1.5": ("2-D toy", r"$h'$ selects the equilibrium of a trained generator"),
     "E1.6": ("2-D toy", r"Bandwidth: U-shaped error, minimum near $n^\star$"),
+    "E1.10": ("2-D toy", r"Flow matching on the same single pairs does not collapse"),
+    "E1.11": ("2-D toy", r"Hard vicinity, pseudo-classes, joint distribution restore the mixture"),
 }
 
 

@@ -23,19 +23,29 @@ kernel mean-shift toward the class-conditional distribution $p_\mathrm{data}(\cd
 Text conditioning breaks this assumption. A caption typically describes one image, so the empirical
 $p_\mathrm{data}(\cdot\mid c)$ is a single point mass. The normalized kernel weight of that one positive is then
 identically one, the attraction no longer depends on where the sample is, and drifting reduces to $\ell_2$ regression
-onto the positive (\cref{lem:regression}). A generator of finite resolution in $c$ averages the positives of the
-conditions it cannot distinguish and outputs their mean, a blurred sample between modes (\cref{fig:teaser}).
+onto the positive (\cref{lem:regression}). The regression target does not depend on the noise $\e$, so for every
+condition the optimum is a point mass, whatever the generator's capacity: a generator that is smooth in $c$ outputs
+the conditional mean, a blurred sample between modes (\cref{fig:teaser}), and one that resolves every condition outputs
+its own training sample. Geissler et al.~\cite{geissler2026btjd} make the same observation for the transition laws of
+dynamical systems, and note that regression-type objectives such as flow matching~\cite{lipman2023flow} do not
+face it in the same form, because their regression input carries information about the target.
 
-We ask whether pooling the positives of semantically similar conditions restores a distribution, and why. Affinity
-Drifting replaces the point mass by a Nadaraya--Watson estimate of $p_\mathrm{data}(\cdot\mid c)$ and keeps the
-sample-space kernel $k(\x,\yp)$ of drifting, so the attraction becomes a mean-shift toward a mixture rather than a pull
-toward an average. The claim is mechanistic: the gain should come from the $\x$-dependent assignment of samples to
-modes, not merely from having more targets. We test it with ablations that remove one alternative explanation at a
-time: pooling positives with a constant sample-space kernel, pooling random rather than similar neighbors, and
-perturbing the single positive with matched noise, against an oracle with true conditional samples and the original
-Drifting objective as a baseline.
+The standard remedy for conditional estimation with one sample per condition is to borrow samples from nearby
+conditions, the principle of vicinal risk minimization~\cite{chapelle2001vrm}, used by continuous conditional
+GANs~\cite{ding2021ccgan}. Affinity Drifting applies it to drifting: it replaces the point mass by a Nadaraya--Watson
+estimate of $p_\mathrm{data}(\cdot\mid c)$ and keeps the sample-space kernel $k(\x,\yp)$, so the attraction becomes a
+mean-shift toward a mixture rather than a pull toward an average. The claim is mechanistic: the gain should come from
+the $\x$-dependent assignment of samples to modes, not merely from having more targets. We test it with ablations that
+remove one alternative explanation at a time (pooling positives with a constant sample-space kernel, pooling random
+rather than similar neighbors, perturbing the single positive with matched noise), with hard-vicinity, pseudo-class and
+joint-distribution variants of the pooling, and against an oracle with true conditional samples, a flow-matching
+reference trained on the same single pairs, and the original Drifting objective.
 
-\paragraph{Contributions.} (i) The one-positive degeneracy of drifting and its consequence, mean collapse, which in our toy
-occurs even when the generator sees the condition at full resolution. (ii) Affinity Drifting, with a characterization of its fixed points for Gaussian kernels.
-(iii) A pre-registered, one-factor-at-a-time evaluation, run from a non-parametric particle system to a neural 2-D
-toy. This draft reports finished experiments and marks the others as pending.
+\paragraph{Contributions.} (i) A characterization of the one-positive degeneracy of drifting: an exact reduction to
+regression and, empirically, one point per condition at every resolution in $c$, moving from the conditional mean
+toward memorization as the resolution increases. (ii) Affinity Drifting, a vicinal estimate of the conditional
+distribution for drifting with a per-condition bandwidth from the effective sample size, and the equilibria of its
+field for Gaussian kernels. (iii) A pre-registered, one-factor-at-a-time evaluation from a non-parametric particle
+system to a neural 2-D toy. Two predictions derived from the equilibria, a dependence of the gain on capacity and the
+selection of the equilibrium by the negative bandwidth, are not supported by trained generators; we report them as
+such. This draft reports finished experiments and marks the others as pending.

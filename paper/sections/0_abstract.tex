@@ -3,10 +3,11 @@ Drifting models train a one-step generator by moving its samples along a field $
 toward positive samples from the data distribution $p$ and repels them from negative samples of the generated
 distribution $q$. In text-to-image data, however, each caption usually comes with a single image, so the empirical
 conditional $p_\mathrm{data}(\cdot\mid c)$ is a point mass. We show that the attraction toward a point mass reduces
-exactly to $\ell_2$ regression, so a generator that cannot resolve nearby conditions collapses to the conditional mean.
-We propose \emph{Affinity Drifting}, which draws positives from a Nadaraya--Watson estimate of the conditional
-distribution, pooling the samples of semantically similar conditions with weights from a fixed condition embedding,
-while keeping the sample-space kernel of drifting. For Gaussian kernels the field is a scaled difference of smoothed
+exactly to $\ell_2$ regression onto a target that does not depend on the noise, so the generator outputs a single
+point per condition. Following the vicinal principle of borrowing samples from nearby conditions, we propose
+\emph{Affinity Drifting}, which draws positives from a Nadaraya--Watson estimate of the conditional distribution,
+pooling the samples of semantically similar conditions with weights from a fixed condition embedding, while keeping
+the sample-space kernel of drifting. For Gaussian kernels the field is a scaled difference of smoothed
 log-densities, which identifies its fixed points: with negatives from the condition's own generated samples the
 equilibrium is the Nadaraya--Watson mixture, while pooling the negatives in the same way memorizes the training
 positives. We test this with pre-registered, one-factor-at-a-time experiments. In a non-parametric particle system
@@ -17,6 +18,8 @@ distributions, the original Drifting objective and the one-positive objective bo
 restores the mixture: it captures every mode and lowers the held-out Wasserstein-2 distance to \EOneThreeRatio\ of the
 one-positive objective, on par with the oracle. Ablations show why: pooling the positives without the sample-space
 kernel still collapses, and random instead of semantically similar neighbors place samples off the conditional
-support. Contrary to our prediction, the gap does not close when the condition is given to the generator at full
-resolution: the one-positive generator regresses to the conditional mean even on its training conditions.
+support. Contrary to our prediction, the gap is not a capacity effect. As the generator's resolution in the
+condition increases, the one-positive generator still outputs one point per condition, which moves from the
+conditional mean toward the condition's own training sample, while Affinity Drifting performs best when the generator
+is smooth in the condition.
 \end{abstract}

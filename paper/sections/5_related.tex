@@ -1,11 +1,24 @@
 \section{Related work}
 \label{sec:related}
 
-Affinity Drifting builds on drifting models~\cite{deng2026drifting}, which turn kernel
-mean-shift~\cite{comaniciu2002meanshift} into a training signal for one-step generators. Its positive distribution is
-a Nadaraya--Watson kernel estimate~\cite{nadaraya1964,watson1964} of the conditional distribution, with the bandwidth
-set by the effective sample size of the weights~\cite{kish1965survey}. The field is closely related to gradients of
-kernel two-sample statistics (MMD)~\cite{gretton2012kernel}, which generative models have combined with mixtures of
-kernel scales for the same reason we do~\cite{li2017mmdgan}. The evaluation of mode collapse follows standard
-practice: precision and recall~\cite{kynkaanniemi2019improved} and density and coverage~\cite{naeem2020reliable}.
-Capacity is controlled by quantizing the condition and by spectral normalization~\cite{miyato2018spectral}.
+\paragraph{Drifting.} Drifting models~\cite{deng2026drifting} turn kernel mean-shift~\cite{comaniciu2002meanshift} into
+a training signal for one-step generators. The field is closely related to gradients of kernel two-sample statistics
+(MMD)~\cite{gretton2012kernel}, which generative models have combined with mixtures of kernel scales for the same
+reason we do~\cite{li2017mmdgan}. Geissler et al.~\cite{geissler2026btjd} observe that drifting needs samples of every
+conditional distribution, while trajectory data give a single successor for each state. They apply drifting to the
+joint distribution of state and successor, with a block-triangular generator that exposes the conditional. With a
+Gaussian kernel the joint kernel factorizes into a kernel on conditions and one on samples, so this construction
+corresponds to a fixed condition bandwidth with negatives pooled in the same way; we include that variant.
+
+\paragraph{Borrowing samples from nearby conditions.} Replacing each training point by a distribution over its vicinity
+is the principle of vicinal risk minimization~\cite{chapelle2001vrm}. Continuous conditional GANs~\cite{ding2021ccgan}
+estimate image distributions conditioned on scalar labels from hard and soft vicinities of each label, and bound the
+resulting error in terms of the vicinity size. Our positive distribution is a soft vicinal, Nadaraya--Watson
+estimate~\cite{nadaraya1964,watson1964} over a fixed condition embedding, with the bandwidth set per condition by the
+effective sample size of the weights~\cite{kish1965survey}. Regression-type objectives such as flow
+matching~\cite{lipman2023flow} train from single pairs without such a construction.
+
+\paragraph{Evaluation.} We follow standard practice for mode collapse: precision and
+recall~\cite{kynkaanniemi2019improved} and density and coverage~\cite{naeem2020reliable}. The generator's resolution in
+the condition is varied by quantization, spectral normalization~\cite{miyato2018spectral} and random Fourier
+features~\cite{tancik2020fourier}.

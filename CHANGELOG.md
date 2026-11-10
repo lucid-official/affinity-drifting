@@ -78,6 +78,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Experiment res
 
 ### Changed
 
+- Preprint narrative (D26): abstract and introduction restate the one-positive degeneracy as structural (point mass per condition at every resolution); related work adds joint-distribution drifting (Geissler et al., 2026), vicinal risk minimization, continuous conditional GANs and flow matching; status rows for E1.10, E1.11.
 - `configs/base_B0.yaml`: `flow: {sigma_min: 1e-4, steps: 100}` (D26; used only by `field: flow_matching`). Arm colours for fm, fm_s64, hard, pseudo, joint.
 - Preprint: resolution figure (`fig_phase`) now shows E1.4c with point-mass reference lines; E1.4c macros and status row; `analysis_l1_reference.py` adds point-mass endpoint W2 (exploratory); arm colours for E1.4c; prime rendering in `fig_l0`.
 - `configs/base_B0.yaml` (L1): `level1.fourier_scale: null`, `level1.fourier_features: 64` ([D25](docs/deviations.md); null keeps the previous generator, no effect on existing runs).
