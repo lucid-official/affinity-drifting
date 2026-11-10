@@ -1,7 +1,7 @@
 {
  "note": "Exploratory, NOT pre-registered: reference values for interpreting the E1.4 and E1.5 failures.",
- "commit": "11e6944352",
- "time_utc": "2026-11-08T16:45:06+00:00",
+ "commit": "dc095c7dd5",
+ "time_utc": "2026-11-10T02:00:17+00:00",
  "E1.5 NW reference": {
   "sigma": 0.07110099055452695,
   "tv_nw_vs_true": 0.3588035027881239,
@@ -28,5 +28,9 @@
    "to_conditional_mean": 0.19744737927666928,
    "to_own_positive": 1.517990558521613
   }
+ },
+ "E1.4c point-mass endpoints": {
+  "w2_mean_collapse": 1.422853934708745,
+  "w2_memorization": 2.000253042828522
  }
 }

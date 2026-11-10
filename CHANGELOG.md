@@ -75,6 +75,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Experiment res
 
 ### Changed
 
+- Preprint: resolution figure (`fig_phase`) now shows E1.4c with point-mass reference lines; E1.4c macros and status row; `analysis_l1_reference.py` adds point-mass endpoint W2 (exploratory); arm colours for E1.4c; prime rendering in `fig_l0`.
 - `configs/base_B0.yaml` (L1): `level1.fourier_scale: null`, `level1.fourier_features: 64` ([D25](docs/deviations.md); null keeps the previous generator, no effect on existing runs).
 - Preprint notation follows the Drifting paper's macros (bold vectors $\mathbf x,\mathbf y^\pm,\mathbf V,\boldsymbol\epsilon$, `\texttt{stopgrad}`, bold covariance); symbol clashes removed (quantization width δ → Δ, guidance weight λ → γ). Proofs (Lemmas 1–2, new Proposition on equilibria) and implementation/experimental details moved to `paper/sections/6_appendix.tex`; `amsthm` added.
 - Preprint macros for E1.4b (`EOneFourB*`: W2 of the one-positive objective and of Affinity Drifting at L = 64 and L = 1).

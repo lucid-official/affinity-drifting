@@ -1,0 +1,23 @@
+{
+  "arm": "s16_h1",
+  "reference_arm": "raw_h1",
+  "knobs_vs_reference": [
+    "level1.fourier_scale"
+  ],
+  "vs_B0": {
+    "level1.delta": {
+      "B0": 0.0625,
+      "arm": 0.0
+    },
+    "level1.fourier_scale": {
+      "B0": null,
+      "arm": 16.0
+    }
+  },
+  "vs_reference": {
+    "level1.fourier_scale": {
+      "reference": null,
+      "arm": 16.0
+    }
+  }
+}

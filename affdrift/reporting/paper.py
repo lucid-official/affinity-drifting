@@ -57,6 +57,7 @@ DESCRIBE = {
     "E1.3": ("2-D toy", "Affinity Drifting restores the mixture; beats ablations"),
     "E1.4": ("2-D toy", r"Gap grows as resolution in $c$ coarsens (quantization)"),
     "E1.4b": ("2-D toy", r"Same, with a Lipschitz constraint on $c$"),
+    "E1.4c": ("2-D toy", r"Finer resolution in $c$: one positive moves toward memorization, gap grows"),
     "E1.5": ("2-D toy", r"$h'$ selects the equilibrium of a trained generator"),
     "E1.6": ("2-D toy", r"Bandwidth: U-shaped error, minimum near $n^\star$"),
 }
@@ -155,6 +156,10 @@ def numbers() -> dict[str, str]:
         n[f"EOneFour{key}TVR"] = _num_one_minus("E1.4", arm, "mci_train", digits=3)
     for arm, key in (("L64_h0", "SixtyFourOne"), ("L64_h1", "SixtyFourAff"), ("L1_h0", "OneOne"), ("L1_h1", "OneAff")):
         n[f"EOneFourB{key}W"] = _num("E1.4b", arm, "w2_train", digits=3)
+    for arm, key in (("raw_h0", "RawOne"), ("raw_h1", "RawAff"), ("s16_h0", "SixteenOne"), ("s16_h1", "SixteenAff"),
+                     ("s64_h0", "SixtyFourOne"), ("s64_h1", "SixtyFourAff")):
+        n[f"EOneFourC{key}W"] = _num("E1.4c", arm, "w2_train", digits=3)
+        n[f"EOneFourC{key}Own"] = _num("E1.4c", arm, "own_positive_dist_train", digits=3)
     for arm, key in (("hq0", "Zero"), ("sym", "Sym")):
         n[f"EOneFive{key}Mem"] = _num("E1.5", arm, "memorization_train", digits=3)
         n[f"EOneFive{key}Own"] = _num("E1.5", arm, "own_positive_share_train", digits=2)
@@ -167,6 +172,8 @@ def numbers() -> dict[str, str]:
     n["RefMemChance"] = rf"${_fmt(r['memorization chance level']['true_samples'], 3)}$" if r else PENDING
     n["RefOneToMean"] = rf"${_fmt(r['E1.4 one-positive sample mean']['d0_h0']['to_conditional_mean'], 2)}$" if r else PENDING
     n["RefOneToOwn"] = rf"${_fmt(r['E1.4 one-positive sample mean']['d0_h0']['to_own_positive'], 3)}$" if r else PENDING
+    n["RefCollapseW"] = rf"${r['E1.4c point-mass endpoints']['w2_mean_collapse']:.2f}$" if r else PENDING
+    n["RefMemorizeW"] = rf"${r['E1.4c point-mass endpoints']['w2_memorization']:.2f}$" if r else PENDING
     for arm, key in (("hx0.25", "Quarter"), ("hx1", "One"), ("hx8", "Eight"), ("fixed", "Fixed")):
         n[f"EOneSix{key}W"] = _num("E1.6", arm, "w2_heldout", digits=3)
         n[f"EOneSix{key}Energy"] = _num("E1.6", arm, "raw_drift_energy", digits=3)
@@ -320,7 +327,7 @@ def fig_l0() -> Figure:
     exp = Experiment.load("E0.4")
     runs = complete(exp)
     arms = [BASELINE, "hq_0", "hq_0.5", "hq_1"]
-    titles = {BASELINE: "Drifting", "hq_0": r"$h^{\prime}=0$", "hq_0.5": r"$h^{\prime}=h/2$", "hq_1": r"$h^{\prime}=h$"}
+    titles = {BASELINE: "Drifting", "hq_0": r"$h'=0$", "hq_0.5": r"$h'=h/2$", "hq_1": r"$h'=h$"}
     fig, axes = plt.subplots(1, len(arms) + 1, figsize=(FULL, 1.45))
     w = None
     for ax, arm in zip(axes, arms):
@@ -341,30 +348,35 @@ def fig_l0() -> Figure:
 
 
 def fig_phase() -> Figure:
-    """E1.4: W2 gap between single positive and AffD across the generator's c-resolution δ."""
+    """E1.4c (D25): W2 of the one-positive objective and AffD as the generator's resolution in c rises."""
     from affdrift.eval.stats import bootstrap_ci
 
-    fig, ax = plt.subplots(figsize=(COLUMN, 1.8))
-    try:
-        runs = complete(Experiment.load("E1.4"))
-    except FileNotFoundError:
-        runs = {}
-    deltas = [("d0", 0.0), ("d64", 1 / 64), ("d16", 1 / 16), ("d4", 1 / 4)]
-    ready = _aggregate("E1.4") is not None
-    if not ready:
+    fig, ax = plt.subplots(figsize=(COLUMN, 1.9))
+    if _aggregate("E1.4c") is None:
         _pending_axis(ax, "Conditional resolution sweep")
         return fig
-    x = np.arange(len(deltas))
-    for arm_suffix, name, color in (("h0", "One positive", arm_color("single")), ("h1", "Affinity Drifting", arm_color("AffD"))):
-        cis = [bootstrap_ci([r.metrics["w2_train"] for r in runs[f"{d}_{arm_suffix}"].values()]) for d, _ in deltas]
+    runs = complete(Experiment.load("E1.4c"))
+    scales = ["raw", "s1", "s4", "s16", "s64"]
+    x = np.arange(len(scales))
+    for suffix, name, color in (("h0", "One positive", arm_color("single")), ("h1", "Affinity Drifting", arm_color("AffD"))):
+        cis = [bootstrap_ci([r.metrics["w2_train"] for r in runs[f"{s}_{suffix}"].values()]) for s in scales]
         ax.plot(x, [c.mean for c in cis], "-o", ms=3, color=color, label=name, lw=1)
         ax.fill_between(x, [c.lo for c in cis], [c.hi for c in cis], color=color, alpha=0.2, lw=0)
-    if BASELINE in runs:  # original Drifting, run once at the base resolution δ = 1/16
+    if BASELINE in runs:  # original Drifting, raw c
         base = bootstrap_ci([r.metrics["w2_train"] for r in runs[BASELINE].values()])
-        ax.axhline(base.mean, color=arm_color(BASELINE), ls="--", lw=0.8, label=r"Drifting ($\Delta=1/16$)")
-    ax.set_xticks(x, ["0", "1/64", "1/16", "1/4"])
-    ax.set(xlabel=r"quantization step $\Delta$ of $c$ (coarser $\rightarrow$)", ylabel=r"$W_2$ (training $c$)")
-    ax.legend(frameon=False)
+        ax.plot([0], [base.mean], "s", ms=4, color=arm_color(BASELINE), label="Drifting (raw $c$)")
+    ref = EXPERIMENTS_ROOT / "L1" / "analysis" / "reference.json"
+    if ref.exists():
+        e = json.loads(ref.read_text())["E1.4c point-mass endpoints"]
+        ax.axhline(e["w2_mean_collapse"], color="0.5", ls=":", lw=0.8)
+        ax.axhline(e["w2_memorization"], color="0.5", ls="--", lw=0.8)
+        ax.text(len(scales) - 1, e["w2_mean_collapse"], "all at $\\mathbb{E}[\\mathbf{x}\\mid c]$", fontsize=6,
+                ha="right", va="bottom", color="0.4")
+        ax.text(len(scales) - 1, e["w2_memorization"], "all at own positive", fontsize=6, ha="right", va="top",
+                color="0.4")
+    ax.set_xticks(x, ["raw $c$", "1", "4", "16", "64"])
+    ax.set(xlabel=r"Fourier scale $s$ of $c$ (finer $\rightarrow$)", ylabel=r"$W_2$ (training $c$)")
+    ax.legend(frameon=False, fontsize=6, loc="center left", bbox_to_anchor=(0.18, 0.45))
     return fig
 
 

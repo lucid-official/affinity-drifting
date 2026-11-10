@@ -102,38 +102,43 @@ $\mathbb E\lVert\V_{p,q}\rVert^2$ after training decreases monotonically in $h$ 
 \EOneSixEightEnergy\ at $m=8$): a larger bandwidth gives a smoother target that is easier to match, not a better
 model. The drift energy is therefore not a criterion for selecting $h$; we never use it for selection.
 
-\paragraph{Conditional resolution does not explain the gap.} We predicted that the gap between the one-positive
-objective and Affinity Drifting grows as the generator's resolution in $c$ is coarsened by quantization, and vanishes
-on training conditions without quantization, where a generator could in principle fit each positive. The prediction
-fails (\VerdictEOneFour; \cref{fig:phase}). On training conditions the $W_2$ of the one-positive objective is
-\EOneFourZeroOneW\ without quantization and \EOneFourSixteenOneW\ at $\Delta=1/16$, against \EOneFourZeroAffW\ and
-\EOneFourSixteenAffW\ for Affinity Drifting: the gap does not shrink at $\Delta=0$, and it narrows at the coarsest
-$\Delta=1/4$ (\EOneFourFourOneW\ against \EOneFourFourAffW) because Affinity Drifting degrades there, not because the
-one-positive objective improves. Even without quantization, the one-positive generator does not fit its training
-positives: its variance ratio on training conditions is \EOneFourZeroOneTVR, and in an analysis that was not
-pre-registered, the mean of its samples lies \RefOneToMean\ from the conditional mean $\mathbb E[\x\mid c]$ and
-\RefOneToOwn\ from the condition's own positive $\y_i$.
-The network's own smoothness in $c$, not the quantization step, thus sets its effective resolution in this range: an
-MLP trained for $20{,}000$ steps on $10{,}000$ conditions regresses to the conditional mean whether or not $c$ is
-quantized. Collapse is therefore the default behavior of the one-positive objective here, and explicit quantization
-from $\Delta=0$ to $1/16$ does not change it.
+\paragraph{Resolution in $c$ moves the collapse point, not the collapse.} We first predicted that the gap between the
+one-positive objective and Affinity Drifting grows as the generator's resolution in $c$ is coarsened, and vanishes on
+training conditions at full resolution. Coarsening $c$ by quantization does not support this (\VerdictEOneFour): the
+one-positive $W_2$ on training conditions is \EOneFourZeroOneW\ without quantization and \EOneFourSixteenOneW\ at
+$\Delta=1/16$, against \EOneFourZeroAffW\ and \EOneFourSixteenAffW\ for Affinity Drifting. Even without quantization
+the one-positive generator does not fit its positives; the mean of its samples lies \RefOneToMean\ from
+$\mathbb E[\x\mid c]$ and \RefOneToOwn\ from the condition's own positive (an analysis that was not pre-registered).
+A Lipschitz constraint on the condition embedding gives the same picture (\VerdictEOneFourB) but does not bind,
+since the layers after the embedding are unconstrained.
 
-A smooth version of the same test, with spectral normalization constraining the condition embedding $g$ to be
-$L$-Lipschitz for $L\in\{64,16,4,1\}$, gives the same picture and is \VerdictEOneFourB\ under its pre-registered rule:
-the $W_2$ of the one-positive objective is \EOneFourBSixtyFourOneW\ at $L=64$ and \EOneFourBOneOneW\ at $L=1$,
-against \EOneFourBSixtyFourAffW\ and \EOneFourBOneAffW\ for Affinity Drifting. The constraint, however, does not
-bind. It acts on $g$ only, and the unconstrained layers that follow can rescale $g(c)$, so $f_\theta$ itself is not
-$L$-Lipschitz in $c$. Even at $L=1$, Affinity Drifting is no worse than at $L=64$, although the mode centers of
-$p_\mathrm{data}(\cdot\mid c)$ move at rate $2\pi(1+c_2)$ in $c_1$. This experiment therefore does not test the
-dependence on capacity.
+The second prediction is also inconsistent with the evaluation metric. A point mass at $\mathbb E[\x\mid c]$ has
+$W_2$ \RefCollapseW\ to the true conditional on training conditions; a point mass at the condition's own positive, the
+infinite-capacity optimum of the one-positive objective, has \RefMemorizeW. We therefore raised the resolution in $c$
+directly, by feeding the generator random Fourier features of $c$~\cite{tancik2020fourier} with scale
+$s\in\{1,4,16,64\}$, and pre-registered a revised prediction: the one-positive generator moves from the conditional
+mean toward its own positive, its $W_2$ rises, and the gap to Affinity Drifting grows (\cref{fig:phase}). The first two
+parts hold. The distance between the sample mean and the own positive falls from \EOneFourCRawOneOwn\ with raw $c$ to
+\EOneFourCSixtyFourOneOwn\ at $s=64$, and the one-positive $W_2$ rises from \EOneFourCRawOneW\ to
+\EOneFourCSixtyFourOneW. The third part fails (\VerdictEOneFourC): Affinity Drifting also degrades, from
+\EOneFourCRawAffW\ to \EOneFourCSixtyFourAffW, so the gap does not grow monotonically.
+
+We read these results, after the fact, as follows. With one positive the target of the regression in
+\cref{lem:regression} does not depend on $\e$, so at every resolution the optimum is a point mass per condition; the
+resolution only decides where the point lies, between $\mathbb E[\x\mid c]$ and the own positive. The degeneracy is
+structural rather than a capacity effect. Affinity Drifting works best when the generator is smooth in $c$. Its target
+$\hat p_h(\cdot\mid c)$ is a mixture of about $n^\star$ points, and a generator that resolves conditions finely
+enough to reproduce it exactly also reproduces its discreteness; the smoothness of the network acts as a second
+smoothing of the estimate.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{generated/figures/fig_phase}
-  \caption{\textbf{Conditional resolution.} $W_2$ on training conditions of the one-positive objective and of
-  Affinity Drifting as the quantization of $c$ seen by the generator coarsens (mean over seeds, 95\% confidence
-  interval); dashed: the original Drifting objective at $\Delta=1/16$. The predicted convergence of the two at
-  $\Delta=0$ does not occur.}
+  \caption{\textbf{Resolution in $c$.} $W_2$ on training conditions of the one-positive objective and of Affinity
+  Drifting as the generator receives random Fourier features of $c$ with increasing scale $s$ (mean over seeds, 95\%
+  confidence interval). Grey lines: $W_2$ of a point mass at $\mathbb E[\x\mid c]$ (dotted) and at the condition's own
+  positive (dashed). The one-positive generator moves from the first toward the second; Affinity Drifting is best at
+  raw $c$.}
   \label{fig:phase}
 \end{figure}
 

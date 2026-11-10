@@ -9,6 +9,9 @@
    positive" for a generator that has learned p(x|c) exactly.
 3. E1.4 — on the 16 stored training conditions of each seed, distance from the mean of the one-positive samples to
    the conditional mean E[x|c] and to the condition's own training positive y_i, for every quantization step δ.
+4. E1.4c (D25) — W2 on the 256 evaluation training conditions (512 true samples each, as in `level1.evaluate`) of
+   the two point-mass endpoints of a one-positive generator: all samples at E[x|c] (mean collapse) and all samples
+   at the condition's own positive y_i (memorization).
 
 Output: experiments/L1/analysis/reference.json. It never feeds a verdict.
 """
@@ -90,11 +93,24 @@ def collapse_target() -> dict[str, dict[str, float]]:
     return out
 
 
+def point_mass_endpoints() -> dict[str, float]:
+    from affdrift.eval.metrics import w2
+
+    bank = bank_of(Experiment.load("E1.4c").resolve("raw_h0"))
+    idx = bank.eval_train
+    real, _ = bank.true_samples(bank.c[idx], 512, 7)
+    mu = conditional_mean(bank.c[idx], mix_beta=bank.mix_beta)
+    collapse = [w2(np.repeat(m[None], 512, 0), r) for m, r in zip(mu, real)]
+    memorize = [w2(np.repeat(bank.y[j][None], 512, 0), r) for j, r in zip(idx, real)]
+    return {"w2_mean_collapse": float(np.mean(collapse)), "w2_memorization": float(np.mean(memorize))}
+
+
 def main() -> None:
     out = {"note": __doc__.split("\n\n")[0], "commit": git_commit()[:10],
            "time_utc": datetime.now(UTC).isoformat(timespec="seconds"),
            "E1.5 NW reference": nw_reference(),
-           "memorization chance level": memorization_chance(), "E1.4 one-positive sample mean": collapse_target()}
+           "memorization chance level": memorization_chance(), "E1.4 one-positive sample mean": collapse_target(),
+           "E1.4c point-mass endpoints": point_mass_endpoints()}
     path = EXPERIMENTS_ROOT / "L1" / "analysis" / "reference.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")

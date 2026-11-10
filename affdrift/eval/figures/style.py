@@ -52,9 +52,9 @@ ARM_COLORS = MappingProxyType({
     # L1 — h_p as a multiple of the N_eff bandwidth h* (E1.6); h0 = single colour, h1 = AffD colour
     "hx0.25": "#c6dbef", "hx0.5": "#6baed6", "hx1": "#1f77b4", "hx2": "#08519c", "hx4": "#08306b", "hx8": "#041a3a",
     "fixed": "#2ca02c",
-    # L1 — factorials E1.4 (d<δ>) and E1.4b (L<L>): colour = h multiple, identical across capacities
+    # L1 — factorials E1.4 (d<δ>), E1.4b (L<L>), E1.4c (raw, s<scale>; D25): colour = h multiple, identical across capacities
     **{f"{cap}_{h}": colour
-       for cap in ("d0", "d64", "d16", "d4", "L64", "L16", "L4", "L1")
+       for cap in ("d0", "d64", "d16", "d4", "L64", "L16", "L4", "L1", "raw", "s1", "s4", "s16", "s64")
        for h, colour in (("h0", "#7f7f7f"), ("h0.5", "#6baed6"), ("h1", "#1f77b4"), ("h2", "#08519c"), ("h4", "#08306b"))},
 })
 ARM_ORDER = tuple(ARM_COLORS)

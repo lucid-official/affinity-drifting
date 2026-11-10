@@ -25,6 +25,7 @@ How to read this file
 | L1 | [E1.1](experiments/L1/E1.1/) | C0 | single positive with repulsion off is L2 regression (G2) | aggregated | PASS | [report](experiments/L1/E1.1/report.md) |
 | L1 | [E1.2](experiments/L1/E1.2/) | C1 | single positive collapses to the conditional mean; the oracle does not | aggregated | PASS | [report](experiments/L1/E1.2/report.md) |
 | L1 | [E1.3](experiments/L1/E1.3/) | C2 | AffD restores the mixture and beats single, K1, K2, K3 | aggregated | PASS | [report](experiments/L1/E1.3/report.md) |
+| L1 | [E1.4c](experiments/L1/E1.4c/) | C3 | C3 re-test (D25): resolution in c raised by random Fourier features of c | aggregated | FAIL | [report](experiments/L1/E1.4c/report.md) |
 | L1 | [E1.4b](experiments/L1/E1.4b/) | C3 | the same gap under a smooth capacity limit: Lipschitz constant L of the c path | aggregated | INCONCLUSIVE | [report](experiments/L1/E1.4b/report.md) |
 | L1 | [E1.4](experiments/L1/E1.4/) | C3 | the single–AffD gap grows as the generator's c-resolution δ coarsens | aggregated | FAIL | [report](experiments/L1/E1.4/report.md) |
 | L1 | [E1.5](experiments/L1/E1.5/) | C4 | h_q selects the equilibrium in a trained generator (δ = 0, long training) | aggregated | FAIL | [report](experiments/L1/E1.5/report.md) |
@@ -995,3 +996,67 @@ How to read this file
 
 - commit `182336311d`
 - `experiments/L1/summary.md` regenerated
+
+### 2026-11-09 03:55 UTC · E1.4c · decision (manual)
+
+- commit `dc095c7` (사전 등록), 인프라 `d3efeae`
+- L1 go/no-go에서 사용자가 option 1(실제로 걸리는 손잡이로 C3 재검정)을 골랐다.
+- 설계 중 판정 지표 문제를 발견해 사용자에게 물었다: 참 p(x|c)까지의 W2로는 평균 붕괴가 1.41, 자기 positive 암기가 2.01이다
+  (학습 조건 64개, 탐색적). 그래서 plan C3의 “무한 용량에서 격차가 사라진다”는 이 지표에서 성립할 수 없다. 사용자 결정: 수정된 예측으로 등록(D25).
+- 손잡이: c의 random Fourier feature, scale s ∈ {raw, 1, 4, 16, 64}, δ = 0, h ∈ {0, 1}, 5 seeds(55 runs). 조작 검사는 `own_positive_dist_train`.
+- smoke(s64_h1, seed 0) 정상 완료 102.7 s. 전체 sweep을 서로 겹치지 않는 arm 목록으로 worker 둘에 나눠 시작했다.
+
+### 2026-11-09 04:59 UTC · E1.4c · sweep
+
+- commit `dc095c7dd5`
+- arms ['s4_h1', 's16_h0', 's16_h1', 's64_h0', 's64_h1'] × seeds [0, 1, 2, 3, 4]
+- 25 complete, 0 skipped, 0 failed
+- wall time 3921 s
+
+### 2026-11-09 05:12 UTC · E1.4c · sweep
+
+- commit `dc095c7dd5`
+- arms ['drifting', 'raw_h0', 'raw_h1', 's1_h0', 's1_h1', 's4_h0'] × seeds [0, 1, 2, 3, 4]
+- 30 complete, 0 skipped, 0 failed
+- wall time 4748 s
+
+### 2026-11-09 06:20 UTC · E1.4c · aggregate
+
+- commit `dc095c7dd5`
+- verdict **FAIL** (composite)
+- preprint rebuilt: `paper/main.pdf`
+- FAIL: w2_train gap increasing — gaps [0.9606, 0.8806, 0.7754, 0.9357, 0.7909]; step 0: -0.08003 [-0.08836, -0.0717]; step 1: -0.1053 [-0.118, -0.09257]; step 2: 0.1603 [0.1296, 0.1885]; step 3: -0.1447 [-0.1716, -0.1179]
+- report: `experiments/L1/E1.4c/report.md`
+
+### 2026-11-09 06:22 UTC · E1.4c · aggregate
+
+- commit `dc095c7dd5`
+- verdict **FAIL** (composite)
+- preprint rebuilt: `paper/main.pdf`
+- FAIL: w2_train gap increasing — gaps [0.9606, 0.8806, 0.7754, 0.9357, 0.7909]; step 0: -0.08003 [-0.08836, -0.0717]; step 1: -0.1053 [-0.118, -0.09257]; step 2: 0.1603 [0.1296, 0.1885]; step 3: -0.1447 [-0.1716, -0.1179]
+- report: `experiments/L1/E1.4c/report.md`
+
+### 2026-11-09 06:23 UTC · E1.4c · figures
+
+- commit `dc095c7dd5`
+- `figures/L1/E1.4c/FC.1/FC.1.png`
+- `figures/L1/E1.4c/F1.4/F1.4.png`
+- `figures/L1/E1.4c/F1.5/F1.5.png`
+
+### 2026-11-09 06:24 UTC · E1.4c · aggregate
+
+- commit `dc095c7dd5`
+- verdict **FAIL** (composite)
+- preprint rebuilt: `paper/main.pdf`
+- FAIL: w2_train gap increasing — gaps [0.9606, 0.8806, 0.7754, 0.9357, 0.7909]; step 0: -0.08003 [-0.08836, -0.0717]; step 1: -0.1053 [-0.118, -0.09257]; step 2: 0.1603 [0.1296, 0.1885]; step 3: -0.1447 [-0.1716, -0.1179]
+- report: `experiments/L1/E1.4c/report.md`
+
+### 2026-11-10 · E1.4c · observation (manual)
+
+- 판정 FAIL(조작 검사 PASS, single W2 상승 PASS, 격차 단조 증가 FAIL). AffD가 해상도와 함께 0.448 → 0.955로 나빠져
+  격차가 0.96, 0.88, 0.78, 0.94, 0.79로 오르내렸다.
+- single은 예측대로 평균(1.41)에서 암기(2.00) 쪽으로 이동했다(1.746, 자기 positive 거리 1.38 → 0.92). 분산비는 모든 s에서 ≈ 0.
+- 사후 해석: 퇴화는 용량이 아니라 목표의 구조(회귀 목표가 ε와 무관) 때문이다. AffD는 생성기가 c에 매끄러울 때 가장 좋다.
+- 탐색적 기준값 추가: `scripts/analysis_l1_reference.py`의 point-mass endpoints(1.423, 2.000).
+- 사용자가 엔지니어 권고 방향(RQ 재서술, flow matching 대조, pseudo-class·hard vicinity 통제군, 선행 연구 확인)을 승인하고
+  실험 재개를 지시했다(2026-11-10).
